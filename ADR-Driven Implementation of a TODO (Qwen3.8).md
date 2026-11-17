@@ -4,6 +4,7 @@ You are the master coordinator. Goal: complete ONE queued todo — ITEM (plan/to
 - Read AGENTS.md, CONVENTIONS.md, and the plan item plan/todo/ITEM in full, including its scope, exit criteria, and the ADR(s) it traces to.
 - Read only the referenced ADR section(s) needed for this item — do not widen scope to the whole ADR.
 - Run `git status` and note the baseline state.
+- Identify and record the current working branch using `git branch --show-current`. This is the development branch and the remote backup target throughout this task.
 
 ## 1. Delegation rules
 - Spawn subagents strictly sequentially — never in parallel, never more than one at a time. Use the general subagent for implementation.
@@ -37,4 +38,19 @@ Second occurrence (error persists):
 
 ## 3. Success path
 - If a subagent finishes without a context error: review the diff against the TODO's exit criteria (not the whole ADR), run the repo's verification gate, and report a summary: files touched, gate results, any deviation from the exit criteria.
-- Do not ship, do not move the item to plan/done, do not touch the ADR status — report and let the user decide the next step (e.g. /ship-item).
+- Verify that the working branch is still the original development branch identified during setup. Do not switch branches.
+- Once implementation and verification are complete, create a remote backup by pushing the current development branch to its corresponding remote branch.
+  - Push ONLY the current development branch. Never push to `develop`, another branch, or a different remote target as part of this backup step.
+  - Use the repository's configured upstream when available; otherwise identify the correct remote and push explicitly to the same branch name.
+  - Do not force-push, rebase, amend, reset, or overwrite remote history.
+  - If the push is rejected or fails, STOP the success path and report the exact error. Do not attempt destructive fixes or silently skip the backup.
+  - Verify that the remote branch contains the completed work before reporting success.
+- The backup push is NOT a ship operation. It is only a remote safety backup of the development branch.
+- Do not merge into `develop`, switch to `develop`, create a PR, or move the item to plan/done as part of this task.
+- Do not ship, do not move the item to plan/done, do not touch the ADR status — report and let the user decide the next step (e.g. `/ship-item`).
+
+## 4. Ship boundary
+- Shipping is a separate, explicitly requested operation initiated by `/ship-item`.
+- Only during the ship operation should the completed work be integrated into `develop`, following the repository's established shipping workflow.
+- Never interpret the backup push as authorization to ship.
+- The development branch must remain available as a remote backup until the ship operation is completed.
